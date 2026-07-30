@@ -21,8 +21,21 @@ Follow these steps **in order**.
 
 ## Step 1: Load State
 
-1. Read `job_scraper/seen_jobs.json`. If the file is missing or has no entries, tell the user to run `/scrape` first and stop.
-2. Read `job_search_tracker.csv`. Build the exclusion set: any company+role already in the tracker is out of scope regardless of flags - it has been applied to or consciously tracked.
+1. Load candidates from state CLI — do not parse `seen_jobs.json` by hand:
+
+```bash
+./scripts/jc-state seen list --status new --json
+```
+
+If empty, tell the user to run `/scrape` first and stop.
+
+2. Load tracker exclusions:
+
+```bash
+./scripts/jc-state tracker exclusions
+```
+
+Any `company|role` key in this list is out of scope regardless of flags.
 3. Select candidates: entries with status `new` (or all non-applied entries with `--all`), minus the exclusion set, filtered by the focus area if one was given.
 4. If no candidates remain, say so ("Nothing new to rank - run /scrape to find fresh postings") and stop.
 5. Read the scoring framework and profile **once**:
@@ -75,12 +88,16 @@ Sort by overall score (descending), urgency as tiebreaker.
 
 ## Step 4: Update State
 
-Update `job_scraper/seen_jobs.json` in place - these fields are additive to the scraper's schema:
+Apply rank results via state CLI (atomic write + backup):
 
-- Ranked jobs: set `"status": "ranked"` and add `"rank_score": <overall>`, `"rank_verdict": "<band>"`, `"rank_date": "YYYY-MM-DD"`
-- Dead or past-deadline jobs: set `"status": "expired"`
+```bash
+./scripts/jc-state seen rank-batch '[{"key":"<url>","status":"ranked","rank_score":78,"rank_verdict":"Strong Fit"}, ...]'
+```
 
-Do not modify `job_search_tracker.csv` - that file records applications, and `/rank` never applies. Re-running `/rank` is idempotent: already-`ranked` jobs are skipped unless `--all` re-scores them.
+- Ranked jobs: `"status": "ranked"` plus `rank_score`, `rank_verdict`, `rank_date` (auto if omitted)
+- Dead or past-deadline jobs: `"status": "expired"`
+
+Do not modify `job_search_tracker.csv` — `/rank` never applies. Re-running `/rank` is idempotent: already-`ranked` jobs are skipped unless `--all` re-scores them.
 
 ---
 

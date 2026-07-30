@@ -22,10 +22,13 @@ Follow these steps **in order**.
 
 ## Step 1: Load State and Identify the Application
 
-1. Read `job_search_tracker.csv`. If it does not exist, create it with the standard header:
-   ```
-   date,company,sector,role,role_type,channel,status,contact_person,fit_rating,notes,cv_file,cover_letter_file,source
-   ```
+1. List tracker rows via state CLI:
+
+```bash
+./scripts/jc-state tracker list --json
+```
+
+If the file is missing, `./install.sh` or `./scripts/jc-state tracker add` creates it with the standard header.
 2. **With an argument:** match rows case-insensitively on company (and role, if given). One match → proceed. Several → list them and ask. None → the application was made outside the workflow; collect company, role, date applied, channel, and posting URL from the user and add a tracker row.
 3. **Without an argument:** list all rows whose status is not final (not hired / rejected / no response / withdrawn / offer declined) as a numbered table (company, role, date applied, current status) and ask which to update. If every row is resolved, say so and stop.
 4. Derive the archive folder name: `documents/applications/<company>_<role>/` - lowercase, underscores for spaces (the convention documented in `documents/README.md`). Check whether the folder and an `outcome.md` already exist - if so, you are updating, not creating.
@@ -87,7 +90,14 @@ Update rules: tick stage checkboxes as they are reached (add the date in parenth
 
 ## Step 4: Update the Tracker
 
-Update the matched row's `status` column (e.g. `applied` → `interview` → `offer` → `hired` / `rejected` / `no response` / `offer declined` / `withdrawn`) and append a short dated note to the `notes` column. Never restructure the CSV, reorder rows, or touch other rows.
+Update via state CLI (never hand-edit CSV):
+
+```bash
+./scripts/jc-state tracker update --company "Acme" --role "ML Engineer" \
+  --status interview --notes "2026-01-15: phone screen scheduled"
+```
+
+Valid statuses: `in_progress`, `applied`, `interview`, `interview_only`, `offer`, `hired`, `offer_declined`, `rejected`, `no_response`. Append dated notes; do not reorder or delete rows.
 
 ---
 

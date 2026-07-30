@@ -1,19 +1,22 @@
 ---
-framework_version: 1.3.1
+framework_version: 1.4.0
 ---
 
 # Agent Guidelines: Jobcraft
 
 This workspace manages job search, portal CLIs, CVs, cover letters, and interview preparation.
 
+**Architecture:** [`docs/architecture.md`](docs/architecture.md) — layer model, JobPosting schema, state CLI.
+
 ## Bootstrap
 
-If `bun`, `lualatex`, `xelatex`, or portal CLIs are missing, run from the repo root:
-
 ```bash
-./install.sh
-source scripts/jobcraft-env.sh   # non-login / agent shells
+./install.sh              # full: portals + PDF + LaTeX
+./install.sh --minimal    # scrape/rank only
+source scripts/jobcraft-env.sh
 ```
+
+**State CLI:** `./scripts/jc-state seen …` · `./scripts/jc-state tracker …` — never hand-edit `seen_jobs.json` or `job_search_tracker.csv`.
 
 **Yenibiriş cookie:** `./scripts/setup-portal-auth.sh` — see [`docs/portal-authentication.md`](docs/portal-authentication.md). Never ask the user to paste cookies in chat.
 
@@ -21,18 +24,20 @@ source scripts/jobcraft-env.sh   # non-login / agent shells
 
 ## Documentation languages
 
-- English: `README.md`, this file, `CONTRIBUTING.md`
+- English: `README.md`, this file, `CONTRIBUTING.md`, `docs/architecture.md`
 - Turkish: `SETUP.md`, `PROJE.md`, `docs/portal-authentication.md`, `docs/tr-*.md`
 
 ## Workspace layout
 
 | Path | Purpose |
 |------|---------|
-| `.jobcraft/commands/` | Workflow specs (`setup`, `scrape`, `apply`, …) |
+| `.jobcraft/commands/` | Workflow specs (`setup`, `scrape`, `apply`, …) — **SSOT** |
 | `.jobcraft/skills/` | Long-running skills (job-scraper, application assistant, upskill) |
 | `.cursor/commands/` | Cursor slash commands (thin pointers to `.jobcraft/`) |
-| `.cursor/rules/jobcraft.mdc` | Always-on routing for Cursor Agent |
-| `.agents/skills/` | Portal search CLIs (portable Agent Skills format) |
+| `.cursor/rules/jobcraft.mdc` | Cursor routing only — no duplicated workflow logic |
+| `.agents/skills/` | Portal search CLIs + `_lib/` (JobPosting, resilient-fetch) |
+| `scripts/jc-state` | Atomic state read/write |
+| `schemas/` | JSON Schema for postings and state |
 | `profile.local.md` | Personal profile override (gitignored) |
 
 ## Profile source of truth
@@ -42,7 +47,7 @@ source scripts/jobcraft-env.sh   # non-login / agent shells
 
 Do not duplicate workflow logic across runtimes — extend `.jobcraft/commands/` or `.jobcraft/skills/` only.
 
-## Cursor
+## Cursor (primary runtime)
 
 1. Open this folder in Cursor
 2. Agent chat → `/` lists commands from `.cursor/commands/`
@@ -50,4 +55,4 @@ Do not duplicate workflow logic across runtimes — extend `.jobcraft/commands/`
 
 ## Other AI agents
 
-Any agent that reads `AGENTS.md` and `.agents/skills/` can run portal CLIs. For full workflows (`/apply`, `/scrape`), open the corresponding `.jobcraft/commands/*.md` or `.jobcraft/skills/*/SKILL.md`.
+Portal search: run CLIs under `.agents/skills/*/cli/` (see each `SKILL.md`). Full workflows: read `.jobcraft/commands/*.md` or `.jobcraft/skills/*/SKILL.md`. Use `scripts/jc-state` for persistence.

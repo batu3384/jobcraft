@@ -136,25 +136,52 @@ For each new job, do a rapid fit check (NOT the full evaluation from `04-job-eva
 
 ### Step 4: Deduplicate & Store
 
-1. Add ALL fetched jobs (new and skipped) to `seen_jobs.json` with structure:
+**Use the state CLI — do not hand-edit `seen_jobs.json`.**
+
+1. For each new job (after dedup checks below), pipe portal CLI JSON into merge:
+
+```bash
+bun run .agents/skills/kariyer-net-search/cli/src/cli.ts search -q "..." -c istanbul --format json \
+  | ./scripts/jc-state seen merge --fit high
+```
+
+`merge` is idempotent: existing URL/company+title keys are skipped. Check exclusions first:
+
+```bash
+./scripts/jc-state tracker exclusions   # company|role keys already applied
+./scripts/jc-state seen list --status new --json
+```
+
+2. Canonical on-disk shape (`schemas/seen-jobs.schema.json`):
+
 ```json
 {
   "seen": {
     "<url_or_company_title_key>": {
+      "portal": "kariyer",
+      "id": "...",
       "title": "...",
       "company": "...",
+      "location": "...",
       "url": "...",
+      "date_posted": null,
+      "work_type": null,
+      "description": null,
       "first_seen": "YYYY-MM-DD",
-      "fit": "high/medium/low",
-      "status": "new/skipped/evaluated/ranked/expired"
+      "fit": "high|medium|low",
+      "status": "new|skipped|evaluated|ranked|expired"
     }
   }
 }
 ```
 
-`/rank` extends this schema additively: ranked entries also carry `rank_score` (0–100 overall score), `rank_verdict` (fit band, e.g. "strong fit"), and `rank_date` (ISO date of ranking). The `status` field is set to `"ranked"`. Do not drop any of these fields when re-writing entries.
+`/rank` extends entries additively: `rank_score`, `rank_verdict`, `rank_date`, `status: "ranked"`. Apply via:
 
-2. Only present jobs NOT already in the seen list or tracker.
+```bash
+./scripts/jc-state seen rank-batch '[{"key":"https://...","status":"ranked","rank_score":78,"rank_verdict":"Strong Fit"}]'
+```
+
+3. Only present jobs NOT already in seen state or tracker exclusions.
 
 ### Step 4.5: Generate Referral Contact Links (High & Medium Fit Only)
 
@@ -220,7 +247,12 @@ If the run found many new jobs (roughly 8+), also suggest `/rank` - it batch-sco
 
 ### Step 6: Update Tracker (Optional)
 
-If the user decides to apply to any job, add a row to `job_search_tracker.csv`.
+If the user decides to apply to any job, add a tracker row via state CLI (never hand-edit CSV):
+
+```bash
+./scripts/jc-state tracker add --company "Acme" --role "Yazılım Mühendisi" \
+  --status in_progress --channel kariyer --source "https://..."
+```
 
 ---
 
