@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Jobcraft state CLI — atomic seen_jobs + tracker operations.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+exec python3 -m scripts.state "$@"

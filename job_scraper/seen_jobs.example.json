@@ -1,3 +1,18 @@
 {
-  "seen": {}
+  "seen": {
+    "https://www.kariyer.net/is-ilani/ornek-firma-yazilim-muhendisi-12345": {
+      "portal": "kariyer",
+      "id": "12345",
+      "title": "Yazılım Mühendisi",
+      "company": "Örnek Teknoloji A.Ş.",
+      "location": "İstanbul",
+      "url": "https://www.kariyer.net/is-ilani/ornek-firma-yazilim-muhendisi-12345",
+      "date_posted": "3 gün önce",
+      "work_type": "Hibrit",
+      "description": null,
+      "first_seen": "2026-01-15",
+      "fit": "high",
+      "status": "new"
+    }
+  }
 }
