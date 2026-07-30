@@ -20,7 +20,7 @@ Türkiye pazarına yönelik, yerelde çalışan AI destekli iş arama ve başvur
 | Portallar (4) | Kariyer, Yenibiriş, Eleman.net, LinkedIn |
 | Cookie onboarding | `scripts/setup-portal-auth.sh` |
 | Başvuru PDF | LaTeX (moderncv + ön yazı şablonu) |
-| Marka | `assets/jobcraft-mark.svg` |
+| Marka | `assets/jobcraft-logo.png`, `assets/jobcraft-icon.png` |
 
 ## Portallar
 

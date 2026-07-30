@@ -1,8 +1,6 @@
 <p align="center">
-  <img src="assets/jobcraft-mark.svg" alt="Jobcraft" width="96">
+  <img src="assets/jobcraft-logo.png" alt="Jobcraft" width="440">
 </p>
-
-<h1 align="center">Jobcraft</h1>
 
 <p align="center">
   <strong>AI-assisted job search and applications — local-first, built for Turkey.</strong>
