@@ -7,6 +7,7 @@ import {
   writeError,
   type JobCard,
 } from "../helpers.js"
+import { normalizeLinkedInCard, wrapSearchResults } from "../../../../_lib/normalize.ts"
 
 export interface SearchOpts {
   query?: string
@@ -69,12 +70,9 @@ export async function runSearch(opts: SearchOpts): Promise<number> {
           .join("\n\n") + "\n",
       )
     } else {
+      const normalized = cards.map((c) => normalizeLinkedInCard(c as unknown as Record<string, unknown>))
       process.stdout.write(
-        JSON.stringify(
-          { meta: { count: cards.length, page: opts.page }, results: cards },
-          null,
-          2,
-        ) + "\n",
+        JSON.stringify(wrapSearchResults("linkedin", opts.page, normalized), null, 2) + "\n",
       )
     }
     return 0

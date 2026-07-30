@@ -1,4 +1,5 @@
 import { SEARCH_BASE, htmlFetch, parseJobCards, slugify, CITY_PLATE, writeError, type JobCard } from "../helpers.js"
+import { normalizeElemanCard, wrapSearchResults } from "../../../../_lib/normalize.ts"
 
 export interface SearchOpts {
   query?: string
@@ -58,12 +59,12 @@ export async function runSearch(opts: SearchOpts): Promise<number> {
           .join("\n\n") + "\n",
       )
     } else {
-      const meta: Record<string, unknown> = { count: cards.length, page: opts.page }
-      if (cards.length === 0) {
-        meta.warning =
-          "no results — try broader keywords or supported city slugs (istanbul, ankara, izmir, bursa, antalya, kocaeli)"
-      }
-      process.stdout.write(JSON.stringify({ meta, results: cards }, null, 2) + "\n")
+      const normalized = cards.map((c) => normalizeElemanCard(c as unknown as Record<string, unknown>))
+      const warning =
+        cards.length === 0
+          ? "no results — try broader keywords or supported city slugs (istanbul, ankara, izmir, bursa, antalya, kocaeli)"
+          : undefined
+      process.stdout.write(JSON.stringify(wrapSearchResults("eleman", opts.page, normalized, warning), null, 2) + "\n")
     }
     return 0
   } catch (e) {

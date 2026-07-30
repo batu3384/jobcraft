@@ -1,4 +1,5 @@
 import { SEARCH_BASE, htmlFetch, parseJobCards, writeError, type JobCard } from "../helpers.js"
+import { normalizeKariyerCard, wrapSearchResults } from "../../../../_lib/normalize.ts"
 
 export interface SearchOpts {
   query?: string
@@ -46,11 +47,12 @@ export async function runSearch(opts: SearchOpts): Promise<number> {
           .join("\n\n") + "\n",
       )
     } else {
-      const meta: Record<string, unknown> = { count: cards.length, page: opts.page }
-      if (cards.length === 0) {
-        meta.warning = "no results — try broader keywords or different city spelling (e.g. istanbul / İstanbul)"
-      }
-      process.stdout.write(JSON.stringify({ meta, results: cards }, null, 2) + "\n")
+      const normalized = cards.map((c) => normalizeKariyerCard(c as unknown as Record<string, unknown>))
+      const warning =
+        cards.length === 0
+          ? "no results — try broader keywords or different city spelling (e.g. istanbul / İstanbul)"
+          : undefined
+      process.stdout.write(JSON.stringify(wrapSearchResults("kariyer", opts.page, normalized, warning), null, 2) + "\n")
     }
     return 0
   } catch (e) {
