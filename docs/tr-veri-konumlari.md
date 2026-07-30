@@ -10,8 +10,8 @@ Jobcraft **tüm kişisel veriyi repo kökünde, yerel dosyalarda** tutar. Sunucu
 | Yapılandırılmış profil | `.jobcraft/skills/job-application-assistant/01-*.md` | Evet (şablon); `/setup` sonrası **commit etme** | `/setup` |
 | Portal cookie | `scripts/jobcraft-cookies.local.sh` | **Hayır** | `setup-portal-auth.sh` |
 | Shell PATH | `scripts/jobcraft-env.sh` | **Hayır** | `./install.sh` |
-| Taranan ilanlar | `job_scraper/seen_jobs.json` | **Hayır** | `/scrape`, `/rank` |
-| Başvuru takibi | `job_search_tracker.csv` | **Hayır** | `/apply`, `/outcome` |
+| Taranan ilanlar | `job_scraper/seen_jobs.json` | **Hayır** | `/scrape`, `/rank` via `scripts/jc-state` |
+| Başvuru takibi | `job_search_tracker.csv` | **Hayır** | `/outcome` via `scripts/jc-state` |
 | Maaş benchmark | `salary_data.json` | **Hayır** | Sen veya salary aracı |
 | Kaynak belgeler | `documents/cv/`, `linkedin/`, … | **Hayır** (içerik) | Sen |
 | Başvuru arşivi | `documents/applications/<şirket>_<rol>/` | **Hayır** | `/apply`, `/outcome` |
@@ -26,11 +26,10 @@ Jobcraft **tüm kişisel veriyi repo kökünde, yerel dosyalarda** tutar. Sunucu
 ```
 documents/          →  /setup  →  profile.local.md + 01-07 profil dosyaları
                               ↓
-/scrape             →  job_scraper/seen_jobs.json
-/rank               →  seen_jobs.json (ranked/expired bayrakları)
+/scrape             →  ./scripts/jc-state seen merge  →  seen_jobs.json
+/rank               →  ./scripts/jc-state seen rank-batch
 /apply              →  cv/main_*.tex, cover_letters/cover_*.tex, PDF
-                      job_search_tracker.csv (yeni satır)
-/outcome            →  tracker + documents/applications/.../outcome.md
+/outcome            →  ./scripts/jc-state tracker update + documents/applications/.../outcome.md
 /html-report        →  reports/*.html
 /upskill            →  upskill/report-*.md
 ```
@@ -43,18 +42,17 @@ Gerçek ad, telefon, e-posta, deneyim. Agent’lar varsa **önce bunu** okur. Ş
 
 ### `job_scraper/seen_jobs.json`
 
-`/scrape` her çalıştığında bulunan ilanların URL, şirket, başlık, tarih, durum (`new`, `ranked`, `skipped`, …). Tekrar göstermemek için dedup buradan yapılır.
+`/scrape` her çalıştığında bulunan ilanların kaydı. **Elle düzenleme —** `./scripts/jc-state seen merge|list|rank-batch|validate`. Atomik yazım + `.bak` yedek.
 
-- Şablon (repo’da): `job_scraper/seen_jobs.example.json`
-- İlk kurulum: `./install.sh` kopyalar
+- Şema: `schemas/seen-jobs.schema.json`
+- Şablon: `job_scraper/seen_jobs.example.json`
 
 ### `job_search_tracker.csv`
 
-Başvurduğun işlerin tablosu. Sütunlar: `date`, `company`, `role`, `status`, `cv_file`, `cover_letter_file`, …
+Başvurduğun işlerin tablosu. **Elle düzenleme —** `./scripts/jc-state tracker add|update|list|is-applied`.
 
-- `/scrape` ve `/rank` buradaki şirket+rol’ü **tekrar önermez**
+- `/scrape` ve `/rank` exclusion listesini buradan okur
 - `/outcome` mülakat/sonuç günceller
-- Şablon: `job_search_tracker.example.csv`
 
 ### `documents/applications/<şirket>_<rol>/`
 

@@ -1,13 +1,38 @@
 #!/usr/bin/env bash
 # Jobcraft — tek komut kurulum.
-#   ./install.sh
-#
-# Kurar: Bun, portal CLI'ler, poppler (pdftotext), TinyTeX (lualatex/xelatex),
-# shell PATH, Python salary yardımcısı (openpyxl). Kullanıcı ekstra adım atmaz.
+#   ./install.sh              # tam kurulum (PDF + LaTeX — /apply için)
+#   ./install.sh --minimal    # sadece portal CLI + state (scrape/rank)
+#   ./install.sh --with-pdf   # minimal + poppler (pdftotext)
+#   ./install.sh --with-latex # poppler + TinyTeX (/apply PDF)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
+
+INSTALL_PDF=1
+INSTALL_LATEX=1
+
+show_help() {
+  cat <<'EOF'
+Jobcraft install profiles:
+  ./install.sh              Full install (default): Bun, portals, poppler, TinyTeX
+  ./install.sh --minimal    Scrape/rank only: Bun, Python deps, portal CLIs, state
+  ./install.sh --with-pdf   --minimal + poppler (pdftotext)
+  ./install.sh --with-latex poppler + TinyTeX + LaTeX smoke tests
+  ./install.sh --help       This message
+EOF
+}
+
+for arg in "$@"; do
+  case "$arg" in
+    --minimal) INSTALL_PDF=0; INSTALL_LATEX=0 ;;
+    --with-pdf) INSTALL_PDF=1; INSTALL_LATEX=0 ;;
+    --with-latex) INSTALL_PDF=1; INSTALL_LATEX=1 ;;
+    --full) INSTALL_PDF=1; INSTALL_LATEX=1 ;;
+    -h|--help) show_help; exit 0 ;;
+    *) warn "bilinmeyen bayrak: $arg (./install.sh --help)" ;;
+  esac
+done
 
 ok()   { printf '  \033[32mOK\033[0m   %s\n' "$*"; }
 warn() { printf '  \033[33mWARN\033[0m %s\n' "$*"; }
@@ -314,7 +339,7 @@ verify_all() {
   step "Doğrulama"
   ensure_runtime_path
   local missing=0
-  for cmd in bun python3 lualatex xelatex; do
+  for cmd in bun python3; do
     if command -v "$cmd" >/dev/null 2>&1; then
       ok "$cmd"
     else
@@ -322,10 +347,31 @@ verify_all() {
       missing=1
     fi
   done
-  if command -v pdftotext >/dev/null 2>&1; then
-    ok "pdftotext"
+  if [[ "$INSTALL_LATEX" -eq 1 ]]; then
+    for cmd in lualatex xelatex; do
+      if command -v "$cmd" >/dev/null 2>&1; then
+        ok "$cmd"
+      else
+        warn "$cmd EKSİK (./install.sh --with-latex)"
+        missing=1
+      fi
+    done
   else
-    warn "pdftotext yok (opsiyonel)"
+    ok "LaTeX atlandı (--minimal / --with-pdf)"
+  fi
+  if [[ "$INSTALL_PDF" -eq 1 ]]; then
+    if command -v pdftotext >/dev/null 2>&1; then
+      ok "pdftotext"
+    else
+      warn "pdftotext yok (./install.sh --with-pdf)"
+    fi
+  else
+    ok "poppler atlandı (--minimal)"
+  fi
+  if ./scripts/jc-state seen validate >/dev/null 2>&1; then
+    ok "state CLI (seen_jobs)"
+  else
+    warn "state CLI doğrulaması başarısız"
   fi
   [[ "$missing" -eq 0 ]] || fail "zorunlu araçlar eksik — yukarıdaki WARN'lara bak"
 }
@@ -333,17 +379,33 @@ verify_all() {
 # ---------------------------------------------------------------------------
 printf '\033[1mJobcraft kurulum\033[0m\n'
 printf 'Repo: %s\n' "$ROOT"
+printf 'Profil: pdf=%s latex=%s\n' "$INSTALL_PDF" "$INSTALL_LATEX"
 
 install_bun
 install_python
-install_poppler
-install_latex
+if [[ "$INSTALL_PDF" -eq 1 ]]; then
+  install_poppler
+else
+  step "Poppler (pdftotext)"
+  warn "atlandı — ./install.sh --with-pdf"
+fi
+if [[ "$INSTALL_LATEX" -eq 1 ]]; then
+  install_latex
+else
+  step "LaTeX (TinyTeX)"
+  warn "atlandı — ./install.sh --with-latex (/apply PDF için gerekli)"
+fi
 write_env_file
 append_shell_rc
 install_portals
 setup_cookie_scaffold
 setup_workspace_state
-smoke_latex
+if [[ "$INSTALL_LATEX" -eq 1 ]]; then
+  smoke_latex
+else
+  step "LaTeX smoke"
+  warn "atlandı"
+fi
 verify_all
 
 # shellcheck disable=SC1090

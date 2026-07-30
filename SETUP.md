@@ -7,7 +7,9 @@ Tek komut (macOS / Linux). Windows için aşağıdaki “Windows” bölümüne 
 ```bash
 git clone https://github.com/batu3384/jobcraft.git
 cd jobcraft
-./install.sh
+./install.sh              # tam kurulum (varsayılan)
+# ./install.sh --minimal  # sadece scrape/rank (LaTeX yok)
+# ./install.sh --with-latex  # /apply için PDF + LaTeX
 ```
 
 Bu script şunları kurar / doğrular:

@@ -23,6 +23,8 @@ Jobcraft is a workspace that runs on your machine. Search job boards, score fit 
 - **Interview prep** — `/interview` with STAR examples from your experience
 - **Application tracking** — `/outcome`, `/html-report`, `/upskill`
 
+Architecture: [`docs/architecture.md`](docs/architecture.md) — JobPosting schema, state CLI, layer model.
+
 ## Quick start
 
 ```bash
