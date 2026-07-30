@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jobcraft.local/schemas/seen-jobs.schema.json",
+  "title": "SeenJobsState",
+  "description": "Persistent scrape/rank state under job_scraper/seen_jobs.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["seen"],
+  "properties": {
+    "seen": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["title", "company", "url", "first_seen", "fit", "status", "portal"],
+        "properties": {
+          "portal": {
+            "type": "string",
+            "enum": ["kariyer", "yenibiris", "eleman", "linkedin", "web"]
+          },
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "company": { "type": "string" },
+          "location": { "type": ["string", "null"] },
+          "url": { "type": "string" },
+          "date_posted": { "type": ["string", "null"] },
+          "work_type": { "type": ["string", "null"] },
+          "description": { "type": ["string", "null"] },
+          "first_seen": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "fit": { "type": "string", "enum": ["high", "medium", "low"] },
+          "status": {
+            "type": "string",
+            "enum": ["new", "skipped", "evaluated", "ranked", "expired"]
+          },
+          "rank_score": { "type": "number", "minimum": 0, "maximum": 100 },
+          "rank_verdict": { "type": "string" },
+          "rank_date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

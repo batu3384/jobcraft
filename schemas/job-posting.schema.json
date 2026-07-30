@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jobcraft.local/schemas/job-posting.schema.json",
+  "title": "JobPosting",
+  "description": "Canonical job posting shape emitted by portal CLIs and stored in seen_jobs.json entries.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "portal", "title", "company", "url"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "portal": {
+      "type": "string",
+      "enum": ["kariyer", "yenibiris", "eleman", "linkedin", "web"]
+    },
+    "title": { "type": "string", "minLength": 1 },
+    "company": { "type": "string" },
+    "location": { "type": ["string", "null"] },
+    "url": { "type": "string", "minLength": 1 },
+    "datePosted": { "type": ["string", "null"] },
+    "workType": { "type": ["string", "null"] },
+    "description": { "type": ["string", "null"] }
+  }
+}
